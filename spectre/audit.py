@@ -1,24 +1,38 @@
 from dataclasses import dataclass
+from enum import Enum
 from typing import List
 from spectre.fingerprint import ServiceInfo
 
+
+class Severity(str, Enum):
+    """Typed severity levels for vulnerability findings."""
+    CRITICAL = "Critical"
+    HIGH = "High"
+    MEDIUM = "Medium"
+    LOW = "Low"
+
+    def __str__(self) -> str:
+        return self.value
+
+
 @dataclass
 class VulnerabilityFinding:
-    severity: str  # Critical, High, Medium, Low
+    severity: Severity
     title: str
     host: str
     port: int
     description: str
 
+
 class SecurityAuditor:
     @staticmethod
     def audit(services: List[ServiceInfo]) -> List[VulnerabilityFinding]:
-        findings = []
+        findings: List[VulnerabilityFinding] = []
         for s in services:
             # Rule 1: Unauthenticated Redis
             if s.service_name == "redis" and s.details.get("unauthenticated"):
                 findings.append(VulnerabilityFinding(
-                    severity="Critical",
+                    severity=Severity.CRITICAL,
                     title="Exposed Unauthenticated Redis Instance",
                     host=s.host,
                     port=s.port,
@@ -26,9 +40,9 @@ class SecurityAuditor:
                 ))
 
             # Rule 2: Insecure HTTP cleartext on public ports
-            if s.service_name == "http" and s.port in [80, 8080]:
+            if s.service_name == "http" and s.port in (80, 8080):
                 findings.append(VulnerabilityFinding(
-                    severity="Low",
+                    severity=Severity.LOW,
                     title="Cleartext HTTP Service Exposed",
                     host=s.host,
                     port=s.port,
@@ -36,9 +50,9 @@ class SecurityAuditor:
                 ))
 
             # Rule 3: Telnet service detected
-            if s.port == 23:
+            if s.port == 23 or s.service_name == "telnet":
                 findings.append(VulnerabilityFinding(
-                    severity="High",
+                    severity=Severity.HIGH,
                     title="Insecure Legacy Telnet Service",
                     host=s.host,
                     port=s.port,
