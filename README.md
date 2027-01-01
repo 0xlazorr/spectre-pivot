@@ -1,74 +1,23 @@
-# Spectre Pivot 🛰️🐍
+# spectre-pivot
 
-An ultra-fast, asynchronous **Network Pivoting, Service Fingerprinting & Security Audit Engine** written in **Python (Asyncio)**.
+Asynchronous TCP subnet scanner, service fingerprinter, and misconfiguration auditor in Python (`asyncio`).
 
-Designed for internal lateral movement assessments, subnet asset discovery, low-overhead TCP probing, and automated misconfiguration detection without external dependency overhead.
+## Architecture
 
----
+Probes target CIDR ranges using bounded `asyncio` semaphores, grabs protocol banners (SSH, HTTP, Redis, Postgres, MySQL, Telnet), checks for unauthenticated services and missing HTTP security headers, and outputs terminal or JSON reports.
 
-## 🏛️ Architecture & Modules
+## Usage
 
-```text
-Target CIDR Subnet / Host Range (e.g. 192.168.1.0/24)
-          │
-          ├──► [ Async Subnet Scanner ] ── (Asyncio semaphore, TCP socket connect)
-          │
-          ├──► [ Service Fingerprinter ] ── (Banner grabbing: HTTP, SSH, Redis, DBs)
-          │
-          ├──► [ Security Auditor ] ──► Unauthenticated DBs, Exposed APIs, Insecure TLS
-          │
-          ▼
-   [ Structured Security Report ] (Terminal Rich Tables / JSON Output)
-```
-
----
-
-## 🌟 Key Capabilities
-
-- **Zero-Dependency Async Scanning**: Highly optimized non-blocking socket probing capable of sweeping subnets concurrently using standard `asyncio`.
-- **Active Service Fingerprinting**: Identifies banners across SSH, HTTP/HTTPS, Redis, Postgres, MySQL, and Telnet.
-- **Misconfiguration & Weakness Detection**:
-  - Flags exposed unauthenticated Redis instances (`PING / INFO`).
-  - Flags anonymous access endpoints and administrative consoles.
-  - Inspects HTTP headers for missing security controls (`HSTS`, `Content-Security-Policy`).
-- **Lateral Movement Ready**: Designed to drop into compromised pivot hosts with zero external C-dependencies.
-- **Rich Terminal UI & JSON Export**: Live progress tracking and exportable JSON vulnerability reports.
-
----
-
-## 📂 Project Structure
-
-```text
-spectre-pivot/
-├── pyproject.toml         # Package definition
-├── requirements.txt       # Minimal dependencies
-├── spectre/
-│   ├── __init__.py        # Public API exports
-│   ├── scanner.py         # Async TCP subnet & port scanner
-│   ├── fingerprint.py     # Protocol banner grabbers & handshakes
-│   ├── audit.py           # Vulnerability & security rule evaluation
-│   ├── reporter.py        # Report generators (Terminal & JSON)
-│   └── cli.py             # CLI application
-├── examples/
-│   └── audit_local.py     # Local assessment demo
-└── README.md
-```
-
----
-
-## 🚀 Quickstart
-
-### Scan a Host or Subnet:
+Scan a single host:
 ```bash
 python3 -m spectre.cli scan --target 127.0.0.1 --ports 22,80,443,6379,8000,8080
 ```
 
-### Scan a Local Subnet:
+Scan a local subnet:
 ```bash
 python3 -m spectre.cli scan --target 192.168.1.0/24 --concurrency 250
 ```
 
----
+## License
 
-## 📜 License
-MIT License • Engineered by [0xlazorr](https://github.com/0xlazorr)
+MIT License. Maintained by [0xlazorr](https://github.com/0xlazorr).
